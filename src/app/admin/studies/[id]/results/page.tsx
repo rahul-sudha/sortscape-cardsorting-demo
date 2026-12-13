@@ -1,14 +1,10 @@
-import Link from 'next/link'
+export const dynamic = 'force-dynamic'
+
 import { notFound } from 'next/navigation'
 import AdminNav from '@/app/admin/components/AdminNav'
+import Breadcrumbs from '@/components/ui/Breadcrumbs'
 import ResultsClient from './ResultsClient'
-import {
-  getStudyById,
-  getQuestionsByStudy,
-  getCardsByStudy,
-  getCategoriesByStudy,
-  getSubmissionsByStudy,
-} from '@/lib/mock-data'
+import { loadResults } from './loadResults'
 
 export type Card = { id: string; label: string }
 export type Category = { id: string; name: string; order_index: number }
@@ -31,37 +27,20 @@ export type Submission = {
   time_taken_seconds: number | null
 }
 
-export default function StudyResultsPage({ params }: { params: { id: string } }) {
-  const study = getStudyById(params.id)
-  if (!study) notFound()
-
-  const questions = getQuestionsByStudy(params.id) as Question[]
-  const cards = getCardsByStudy(params.id) as Card[]
-  const categories = getCategoriesByStudy(params.id) as Category[]
-  const submissions = getSubmissionsByStudy(params.id) as Submission[]
+export default async function StudyResultsPage({ params }: { params: { id: string } }) {
+  const data = await loadResults(params.id)
+  if (!data) notFound()
 
   return (
-    <div className="min-h-screen bg-apryse-gray">
+    <div className="min-h-screen bg-canvas">
       <AdminNav />
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="mb-6">
-          <Link
-            href="/admin/dashboard"
-            className="text-sm text-gray-400 hover:text-gray-600 transition-colors inline-flex items-center gap-1"
-          >
-            ← Back to dashboard
-          </Link>
-          <h1 className="text-2xl font-bold text-apryse-navy mt-2">{study.name}</h1>
-          <p className="text-sm text-gray-400 mt-0.5">Results</p>
+      <main className="max-w-[1440px] w-full mx-auto px-8 pt-6 pb-16">
+        <div className="mb-5">
+          <Breadcrumbs
+            items={[{ label: 'Studies', href: '/admin/dashboard' }, { label: data.study.name }]}
+          />
         </div>
-
-        <ResultsClient
-          study={{ id: study.id, name: study.name }}
-          questions={questions}
-          cards={cards}
-          categories={categories}
-          submissions={submissions}
-        />
+        <ResultsClient view="submissions" {...data} />
       </main>
     </div>
   )

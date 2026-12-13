@@ -1,0 +1,29 @@
+{
+  "cards": [
+    {
+      "label": "Mango",
+      "helper_text": "",
+      "helper_display_mode": "caption"
+    },
+    {
+      "label": "Lychee",
+      "helper_text": "A small tropical fruit with a thin, rough skin and sweet white flesh",
+      "helper_display_mode": "tooltip"
+    },
+    {
+      "label": "Watermelon",
+      "helper_text": "",
+      "helper_display_mode": "caption"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Tropical Fruits",
+      "description": "Fruits that grow in warm, tropical climates"
+    },
+    {
+      "name": "Summer Fruits",
+      "description": ""
+    }
+  ]
+}

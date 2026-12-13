@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { StepProps } from '../types'
+import StepFooter from '../StepFooter'
 
 const inputCn =
-  'border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-apryse-indigo w-full'
+  'border border-gray-200 rounded-md px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-4 focus:ring-info/15 focus:border-info w-full'
 
 export default function Step2WelcomePage({ data, update, onNext, onBack }: StepProps) {
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -26,17 +28,17 @@ export default function Step2WelcomePage({ data, update, onNext, onBack }: StepP
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-apryse-navy mb-1">Welcome Page</h2>
+      <h2 className="text-lg font-semibold tracking-tight text-ink mb-1">Welcome Page</h2>
       <p className="text-sm text-gray-500 mb-6">
         This is the first screen participants see before starting the study.
       </p>
 
       <div className="grid grid-cols-2 gap-6">
         {/* Form */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
+        <div className="bg-white rounded-card shadow-card border border-line p-8 flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-700">
-              Title <span className="text-red-400">*</span>
+              Title <span className="text-alert-text">*</span>
             </label>
             <input
               type="text"
@@ -49,15 +51,15 @@ export default function Step2WelcomePage({ data, update, onNext, onBack }: StepP
               className={inputCn}
             />
             {errors.title ? (
-              <p className="text-xs text-red-500">{errors.title}</p>
+              <p className="text-xs text-alert-text">{errors.title}</p>
             ) : (
-              <p className="text-xs text-gray-400">{data.welcome_title.length} / 100</p>
+              <p className="text-xs text-gray-500">{data.welcome_title.length} / 100</p>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-700">
-              Body <span className="text-red-400">*</span>
+              Body <span className="text-alert-text">*</span>
             </label>
             <textarea
               rows={6}
@@ -68,13 +70,13 @@ export default function Step2WelcomePage({ data, update, onNext, onBack }: StepP
               }}
               className={inputCn + ' resize-none'}
             />
-            {errors.body && <p className="text-xs text-red-500">{errors.body}</p>}
+            {errors.body && <p className="text-xs text-alert-text">{errors.body}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-gray-700">
               Closing note{' '}
-              <span className="font-normal text-gray-400">(optional)</span>
+              <span className="font-normal text-gray-500">(optional)</span>
             </label>
             <input
               type="text"
@@ -87,25 +89,25 @@ export default function Step2WelcomePage({ data, update, onNext, onBack }: StepP
               className={inputCn}
             />
             {errors.closing ? (
-              <p className="text-xs text-red-500">{errors.closing}</p>
+              <p className="text-xs text-alert-text">{errors.closing}</p>
             ) : (
-              <p className="text-xs text-gray-400">{data.welcome_closing.length} / 200</p>
+              <p className="text-xs text-gray-500">{data.welcome_closing.length} / 200</p>
             )}
           </div>
         </div>
 
         {/* Live preview */}
-        <div className="bg-apryse-gray rounded-2xl flex flex-col items-center justify-center p-8 gap-3">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest self-start">
+        <div className="bg-canvas rounded-[10px] flex flex-col items-center justify-center p-8 gap-3">
+          <p className="font-mono text-[11px] font-medium text-gray-500 uppercase tracking-[0.08em] self-start">
             Preview
           </p>
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 w-full">
-            <h3 className="text-xl font-bold text-apryse-navy mb-3 leading-snug">
-              {data.welcome_title || <span className="text-gray-300">Title goes here</span>}
+          <div className="bg-white rounded-lg shadow-card border border-gray-100 p-8 w-full">
+            <h3 className="text-lg font-semibold tracking-tight text-ink mb-3 leading-snug">
+              {data.welcome_title || <span className="text-gray-500">Title goes here</span>}
             </h3>
             <p className="text-sm text-gray-600 mb-5 whitespace-pre-wrap leading-relaxed">
               {data.welcome_body || (
-                <span className="text-gray-300">Body text will appear here.</span>
+                <span className="text-gray-500">Body text will appear here.</span>
               )}
             </p>
             {data.welcome_closing && (
@@ -113,28 +115,28 @@ export default function Step2WelcomePage({ data, update, onNext, onBack }: StepP
             )}
             <button
               disabled
-              className="w-full bg-apryse-indigo text-white py-2.5 rounded-lg text-sm font-semibold opacity-50 cursor-default"
+              className="group w-full bg-ink text-white py-2.5 rounded-md text-sm font-semibold opacity-50 cursor-default inline-flex items-center justify-center gap-2"
             >
-              Start study →
+              Start study <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-[3px]" />
             </button>
           </div>
         </div>
       </div>
 
-      <div className="flex justify-between pt-6">
+      <StepFooter>
         <button
           onClick={onBack}
-          className="border border-gray-200 text-gray-600 px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+          className="group bg-white border border-gray-200 text-gray-600 px-6 py-2.5 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
         >
-          ← Back
+          <ArrowLeft className="w-4 h-4 transition-transform duration-200 ease-out group-hover:-translate-x-[3px]" /> Back
         </button>
         <button
           onClick={handleNext}
-          className="bg-apryse-indigo text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition-opacity"
+          className="group bg-ink text-white px-6 py-2.5 rounded-md text-sm font-medium hover:bg-ink-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
         >
-          Next →
+          Next <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-[3px]" />
         </button>
-      </div>
+      </StepFooter>
     </div>
   )
 }

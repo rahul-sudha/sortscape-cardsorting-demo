@@ -1,10 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowLeft, ArrowRight, ShieldCheck, X } from 'lucide-react'
 import type { StepProps, Question, QuestionType } from '../types'
+import Select from '@/components/ui/Select'
+import StepFooter from '../StepFooter'
 
 const inputCn =
-  'border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-apryse-indigo w-full'
+  'border border-gray-200 rounded-md px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-4 focus:ring-info/15 focus:border-info w-full'
 
 function genId() {
   return Math.random().toString(36).slice(2, 10)
@@ -95,30 +98,34 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-apryse-navy mb-1">Pre-Study Questions</h2>
-      <p className="text-sm text-gray-500 mb-6">
+      <h2 className="text-lg font-semibold tracking-tight text-ink mb-1">Pre-Study Questions</h2>
+      <p className="text-sm text-gray-500 mb-4">
         Optional questions shown to participants before the card sort. Up to 6 questions.
       </p>
+      <p className="flex items-start gap-2 text-xs text-gray-600 bg-fog border border-line rounded-md px-3 py-2.5 mb-6">
+        <ShieldCheck className="w-4 h-4 flex-shrink-0 text-gray-500" aria-hidden />
+        Avoid questions that ask for names, emails, ages or other personal details.
+      </p>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-4">
+      <div className="bg-white rounded-card shadow-card border border-line p-8 flex flex-col gap-4">
         {data.questions.length === 0 && (
-          <p className="text-sm text-gray-400 text-center py-6">
+          <p className="text-sm text-gray-500 text-center py-6">
             No questions yet. Add one below.
           </p>
         )}
 
         {data.questions.map((q, index) => (
-          <div key={q.id} className="border border-gray-100 rounded-xl p-5 flex flex-col gap-4">
+          <div key={q.id} className="border border-gray-100 rounded-lg p-5 flex flex-col gap-4">
             {/* Header row */}
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+              <span className="font-mono text-[11px] font-medium text-gray-500 uppercase tracking-[0.08em]">
                 Question {index + 1}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => moveUp(index)}
                   disabled={index === 0}
-                  className="w-7 h-7 flex items-center justify-center rounded border border-gray-200 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed text-xs"
+                  className="w-7 h-7 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed text-xs"
                   title="Move up"
                 >
                   ▲
@@ -126,17 +133,17 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
                 <button
                   onClick={() => moveDown(index)}
                   disabled={index === data.questions.length - 1}
-                  className="w-7 h-7 flex items-center justify-center rounded border border-gray-200 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed text-xs"
+                  className="w-7 h-7 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed text-xs"
                   title="Move down"
                 >
                   ▼
                 </button>
                 <button
                   onClick={() => removeQuestion(q.id)}
-                  className="w-7 h-7 flex items-center justify-center rounded border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 transition-colors text-sm"
+                  className="w-7 h-7 flex items-center justify-center rounded border border-gray-200 text-gray-500 hover:text-alert-text hover:border-alert-line transition-colors"
                   title="Remove question"
                 >
-                  ✕
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -144,7 +151,7 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
             {/* Question text */}
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-gray-700">
-                Question text <span className="text-red-400">*</span>
+                Question text {q.is_required && <span className="text-alert-text">*</span>}
               </label>
               <input
                 type="text"
@@ -153,34 +160,35 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
                 className={inputCn}
                 placeholder="e.g. What is your role?"
               />
-              {errors[q.id] && <p className="text-xs text-red-500">{errors[q.id]}</p>}
+              {errors[q.id] && <p className="text-xs text-alert-text">{errors[q.id]}</p>}
             </div>
 
             {/* Type + Required */}
             <div className="flex items-center gap-4">
               <div className="flex flex-col gap-1.5 flex-1">
                 <label className="text-sm font-medium text-gray-700">Type</label>
-                <select
+                <Select
                   value={q.question_type}
-                  onChange={(e) =>
+                  onChange={(t) =>
                     updateQuestion(q.id, {
-                      question_type: e.target.value as QuestionType,
-                      options: e.target.value === 'dropdown' && q.options.length < 2 ? ['', ''] : q.options,
+                      question_type: t,
+                      options: t === 'dropdown' && q.options.length < 2 ? ['', ''] : q.options,
                     })
                   }
-                  className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-apryse-indigo bg-white"
-                >
-                  {(Object.entries(TYPE_LABELS) as [QuestionType, string][]).map(([val, label]) => (
-                    <option key={val} value={val}>{label}</option>
-                  ))}
-                </select>
+                  options={(Object.entries(TYPE_LABELS) as [QuestionType, string][]).map(([v, label]) => ({
+                    value: v,
+                    label,
+                  }))}
+                  ariaLabel="Question type"
+                  className="min-w-[180px]"
+                />
               </div>
 
               {/* Required toggle */}
               <label className="flex items-center gap-2 cursor-pointer mt-5">
                 <div
                   className={`relative w-9 h-5 rounded-full transition-colors ${
-                    q.is_required ? 'bg-apryse-indigo' : 'bg-gray-200'
+                    q.is_required ? 'bg-ink' : 'bg-gray-200'
                   }`}
                 >
                   <div
@@ -201,12 +209,12 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
 
             {/* Dropdown options */}
             {q.question_type === 'dropdown' && (
-              <div className="flex flex-col gap-2 pl-4 border-l-2 border-apryse-gray">
+              <div className="flex flex-col gap-2 pl-4 border-l-2 border-gray-200">
                 <label className="text-sm font-medium text-gray-700">
-                  Options <span className="font-normal text-gray-400">(2–5)</span>
+                  Options <span className="font-normal text-gray-500">(2–5)</span>
                 </label>
                 {errors[`${q.id}_opts`] && (
-                  <p className="text-xs text-red-500">{errors[`${q.id}_opts`]}</p>
+                  <p className="text-xs text-alert-text">{errors[`${q.id}_opts`]}</p>
                 )}
                 {q.options.map((opt, i) => (
                   <div key={i} className="flex items-center gap-2">
@@ -220,9 +228,9 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
                     {q.options.length > 2 && (
                       <button
                         onClick={() => removeOption(q.id, i)}
-                        className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors text-sm flex-shrink-0"
+                        className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-alert-text transition-colors flex-shrink-0"
                       >
-                        ✕
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -230,7 +238,7 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
                 {q.options.length < 5 && (
                   <button
                     onClick={() => addOption(q.id)}
-                    className="self-start text-sm text-apryse-indigo font-medium hover:underline"
+                    className="self-start text-sm text-success-text font-medium hover:underline"
                   >
                     + Add option
                   </button>
@@ -243,30 +251,30 @@ export default function Step3Questions({ data, update, onNext, onBack }: StepPro
         {data.questions.length < 6 && (
           <button
             onClick={addQuestion}
-            className="self-start border border-dashed border-gray-300 text-gray-500 hover:border-apryse-indigo hover:text-apryse-indigo px-4 py-2.5 rounded-lg text-sm font-medium transition-colors"
+            className="self-start border border-dashed border-gray-300 text-gray-500 hover:border-info hover:text-success-text px-4 py-2.5 rounded-md text-sm font-medium transition-colors"
           >
             + Add question
           </button>
         )}
         {data.questions.length === 6 && (
-          <p className="text-xs text-gray-400">Maximum of 6 questions reached.</p>
+          <p className="text-xs text-gray-500">Maximum of 6 questions reached.</p>
         )}
       </div>
 
-      <div className="flex justify-between pt-6">
+      <StepFooter>
         <button
           onClick={onBack}
-          className="border border-gray-200 text-gray-600 px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+          className="group bg-white border border-gray-200 text-gray-600 px-6 py-2.5 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
         >
-          ← Back
+          <ArrowLeft className="w-4 h-4 transition-transform duration-200 ease-out group-hover:-translate-x-[3px]" /> Back
         </button>
         <button
           onClick={handleNext}
-          className="bg-apryse-indigo text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition-opacity"
+          className="group bg-ink text-white px-6 py-2.5 rounded-md text-sm font-medium hover:bg-ink-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
         >
-          Next →
+          Next <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-[3px]" />
         </button>
-      </div>
+      </StepFooter>
     </div>
   )
 }

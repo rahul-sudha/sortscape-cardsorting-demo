@@ -6,6 +6,7 @@ import WelcomeScreen from './screens/WelcomeScreen'
 import QuestionsScreen from './screens/QuestionsScreen'
 import SortingScreen from './screens/SortingScreen'
 import PostCommentScreen from './screens/PostCommentScreen'
+import PostQuestionsScreen from './screens/PostQuestionsScreen'
 import ThankYouScreen from './screens/ThankYouScreen'
 
 function shuffle<T>(arr: T[]): T[] {
@@ -30,6 +31,7 @@ export default function ParticipantFlow({ study }: { study: StudyData }) {
   const [participantId, setParticipantId] = useState('')
   const [startedAt, setStartedAt] = useState('')
   const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [postAnswers, setPostAnswers] = useState<Record<string, string>>({})
   const [cardOrder, setCardOrder] = useState<string[]>([])
   const [sortMap, setSortMap] = useState<Record<string, SortEntry>>({})
   const [sequenceCounter, setSequenceCounter] = useState(0)
@@ -43,6 +45,7 @@ export default function ParticipantFlow({ study }: { study: StudyData }) {
         setStartedAt(progress.startedAt)
         setScreen(progress.screen)
         setAnswers(progress.answers)
+        setPostAnswers(progress.postAnswers ?? {})
         setCardOrder(progress.cardOrder)
         setSortMap(progress.sortMap)
         setSequenceCounter(progress.sequenceCounter)
@@ -69,13 +72,14 @@ export default function ParticipantFlow({ study }: { study: StudyData }) {
       participantId,
       screen,
       answers,
+      postAnswers,
       cardOrder,
       sortMap,
       sequenceCounter,
       startedAt,
     }
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
-  }, [initialized, participantId, screen, answers, cardOrder, sortMap, sequenceCounter, startedAt, PROGRESS_KEY])
+  }, [initialized, participantId, screen, answers, postAnswers, cardOrder, sortMap, sequenceCounter, startedAt, PROGRESS_KEY])
 
   function handleStart() {
     const now = new Date().toISOString()
@@ -85,6 +89,10 @@ export default function ParticipantFlow({ study }: { study: StudyData }) {
 
   function handleAnswerChange(qId: string, value: string) {
     setAnswers((prev) => ({ ...prev, [qId]: value }))
+  }
+
+  function handlePostAnswerChange(qId: string, value: string) {
+    setPostAnswers((prev) => ({ ...prev, [qId]: value }))
   }
 
   function handleQuestionsComplete() {
@@ -99,7 +107,13 @@ export default function ParticipantFlow({ study }: { study: StudyData }) {
   function handleSortingComplete(newMap: Record<string, SortEntry>, newCounter: number) {
     setSortMap(newMap)
     setSequenceCounter(newCounter)
-    setScreen('comment')
+    if (study.post_questions.length > 0) {
+      setScreen('post-questions')
+    } else if (study.show_fallback_comment) {
+      setScreen('comment')
+    } else {
+      setScreen('thanks')
+    }
   }
 
   function handleFinalSubmit() {
@@ -131,6 +145,20 @@ export default function ParticipantFlow({ study }: { study: StudyData }) {
         sequenceCounter={sequenceCounter}
         onUpdate={handleSortUpdate}
         onComplete={handleSortingComplete}
+      />
+    )
+  }
+  if (screen === 'post-questions') {
+    return (
+      <PostQuestionsScreen
+        study={study}
+        participantId={participantId}
+        answers={answers}
+        postAnswers={postAnswers}
+        sortMap={sortMap}
+        startedAt={startedAt}
+        onAnswerChange={handlePostAnswerChange}
+        onSubmitted={handleFinalSubmit}
       />
     )
   }

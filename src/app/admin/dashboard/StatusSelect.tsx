@@ -1,6 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { Check, ChevronDown } from 'lucide-react'
+import { updateStudyStatus } from './actions'
+import { statusBadge, statusPillBase, type StudyStatus } from './statusStyles'
 
 const transitions: Record<string, string[]> = {
   active: ['inactive', 'complete'],
@@ -13,50 +17,156 @@ const statusLabels: Record<string, string> = {
   complete: 'Complete',
 }
 
-export default function StatusSelect({ currentStatus }: { currentStatus: string }) {
-  const [showModal, setShowModal] = useState(false)
-  const [selectValue, setSelectValue] = useState('')
+const statusHints: Record<string, string> = {
+  active: 'Accepting responses',
+  inactive: 'Paused, link closed',
+  complete: 'Closed permanently',
+}
 
-  const options = transitions[currentStatus] ?? []
-  if (options.length === 0) return null
+/**
+ * Status badge that doubles as the status menu trigger.
+ * Studies with no allowed transitions render as a plain badge.
+ */
+export default function StatusSelect({
+  studyId,
+  currentStatus,
+  canManage = true,
+}: {
+  studyId: string
+  currentStatus: StudyStatus
+  canManage?: boolean
+}) {
+  const [isPending, startTransition] = useTransition()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [showCompleteModal, setShowCompleteModal] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
-  function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const newStatus = e.target.value
-    setSelectValue('')
-    if (newStatus === 'complete') setShowModal(true)
+  useEffect(() => {
+    if (!menuOpen) return
+    function handleClick(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false)
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [menuOpen])
+
+  const options = canManage ? transitions[currentStatus] ?? [] : []
+  const style = statusBadge[currentStatus]
+  // Active studies are live: their dot emits a soft pulse
+  const live = currentStatus === 'active'
+
+  if (options.length === 0) {
+    return (
+      <span className={`${statusPillBase} ${style.pill}`}>
+        <span className={`w-1.5 h-1.5 rounded-full ${style.dot} ${live ? 'pulse-dot' : ''}`} />
+        {currentStatus}
+      </span>
+    )
+  }
+
+  function applyChange(status: string) {
+    startTransition(async () => {
+      await updateStudyStatus(studyId, status)
+      router.refresh()
+    })
+  }
+
+  function handleSelect(newStatus: string) {
+    setMenuOpen(false)
+    if (newStatus === 'complete') {
+      setShowCompleteModal(true)
+    } else {
+      applyChange(newStatus)
+    }
   }
 
   return (
     <>
-      <select
-        value={selectValue}
-        onChange={handleChange}
-        className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 bg-white focus:outline-none focus:ring-2 focus:ring-apryse-indigo cursor-pointer"
-      >
-        <option value="" disabled>
-          Change status
-        </option>
-        {options.map((s) => (
-          <option key={s} value={s}>
-            {statusLabels[s]}
-          </option>
-        ))}
-      </select>
+      <div className="relative inline-block" ref={menuRef}>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          disabled={isPending}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          title="Change status"
+          className={`${statusPillBase} pr-1.5 transition-shadow hover:shadow-[0_0_0_3px_rgba(11,18,56,0.05)] disabled:opacity-50 ${
+            style.pill
+          } ${menuOpen ? 'shadow-[0_0_0_3px_rgba(11,18,56,0.06)]' : ''}`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${style.dot} ${live ? 'pulse-dot' : ''}`} />
+          {isPending ? 'Updating…' : currentStatus}
+          <ChevronDown
+            className={`w-3 h-3 opacity-70 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
+            strokeWidth={2.5}
+          />
+        </button>
 
-      {showModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm">
-            <h2 className="text-lg font-bold text-apryse-navy mb-2">Demo mode</h2>
-            <p className="text-sm text-gray-500 mb-6">
-              Status changes are disabled in demo mode. In the real app this would mark the study
-              as complete and close it to new submissions.
+        {menuOpen && (
+          <div
+            role="menu"
+            className="absolute left-0 top-full mt-1.5 w-64 bg-white rounded-lg shadow-pop border border-line p-1 z-20"
+          >
+            <p className="px-3 pt-1.5 pb-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-gray-400">
+              Change status
             </p>
-            <button
-              onClick={() => setShowModal(false)}
-              className="w-full bg-apryse-indigo text-white py-2.5 rounded-xl font-semibold hover:opacity-90 transition-opacity"
-            >
-              Got it
-            </button>
+            {/* Current status, shown for orientation */}
+            <div className="w-full px-3 py-2 rounded-md flex items-center gap-2.5 text-sm text-gray-400 cursor-default">
+              <span className={`w-2 h-2 rounded-full ${style.dot}`} />
+              <span className="flex-1 capitalize">{currentStatus}</span>
+              <Check className="w-4 h-4 text-gray-400" strokeWidth={2.25} />
+            </div>
+            {options.map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="menuitem"
+                onClick={() => handleSelect(s)}
+                className="w-full text-left px-3 py-2 rounded-md text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2.5 transition-colors"
+              >
+                <span className={`w-2 h-2 rounded-full ${statusBadge[s as StudyStatus].dot}`} />
+                <span className="flex-1">{statusLabels[s]}</span>
+                <span className="text-xs text-gray-400">{statusHints[s]}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showCompleteModal && (
+        <div className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-[10px] shadow-pop p-8 w-full max-w-sm">
+            <h2 className="text-lg font-semibold tracking-tight text-ink mb-2">Mark as Complete?</h2>
+            <p className="text-sm text-gray-500 mb-6">
+              Once marked as Complete, this study cannot be reactivated. It will be permanently
+              closed to new submissions.
+            </p>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => {
+                  setShowCompleteModal(false)
+                  applyChange('complete')
+                }}
+                disabled={isPending}
+                className="w-full bg-ink text-white py-2.5 rounded-md text-sm font-medium hover:bg-ink-2 disabled:opacity-50 transition-colors"
+              >
+                Mark as Complete
+              </button>
+              <button
+                onClick={() => setShowCompleteModal(false)}
+                className="w-full border border-gray-200 text-gray-600 py-2.5 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

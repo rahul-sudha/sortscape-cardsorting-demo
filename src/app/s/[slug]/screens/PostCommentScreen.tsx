@@ -21,6 +21,7 @@ export default function PostCommentScreen({
   startedAt: string
   onSubmitted: () => void
 }) {
+  // PostCommentScreen is only shown when there are no post-study questions
   const [comment, setComment] = useState('')
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +46,7 @@ export default function PostCommentScreen({
       studyId: study.id,
       participantId,
       preSurveyAnswers: answers,
+      postStudyAnswers: {},
       cardSortResult,
       postSortComment: includeComment && comment.trim() ? comment.trim() : null,
       allCardsSorted,
@@ -67,9 +69,9 @@ export default function PostCommentScreen({
   }
 
   return (
-    <main className="min-h-screen bg-apryse-gray flex items-center justify-center px-4 py-12">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 w-full max-w-lg">
-        <h1 className="text-2xl font-bold text-apryse-navy mb-2">One last thing</h1>
+    <main className="min-h-screen bg-canvas flex items-center justify-center px-4 py-12">
+      <div className="bg-white rounded-card shadow-card border border-line p-10 w-full max-w-lg">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink mb-2">One last thing</h1>
         <p className="text-sm text-gray-500 mb-6">
           Anything you&apos;d like to share about how you grouped these cards?
         </p>
@@ -79,28 +81,28 @@ export default function PostCommentScreen({
           maxLength={MAX_CHARS}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Optional — share your thoughts…"
+          placeholder="Optional. Share your thoughts, but please leave out personal details."
           disabled={isPending}
-          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-apryse-indigo resize-none"
+          className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-900 focus:outline-none focus:ring-4 focus:ring-info/15 focus:border-info resize-none"
         />
-        <p className="text-xs text-gray-400 text-right mt-1 mb-6">
+        <p className="text-xs text-gray-500 text-right mt-1 mb-6">
           {comment.length} / {MAX_CHARS}
         </p>
 
-        {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+        {error && <p className="text-sm text-alert-text mb-4">{error}</p>}
 
         <div className="flex flex-col gap-3">
           <button
             onClick={() => handleSubmit(true)}
             disabled={isPending}
-            className="w-full bg-apryse-indigo text-white py-3 rounded-xl font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+            className="w-full bg-ink text-white py-3 rounded-md text-sm font-medium hover:bg-ink-2 disabled:opacity-50 transition-colors"
           >
             {isPending ? 'Submitting…' : 'Submit'}
           </button>
           <button
             onClick={() => handleSubmit(false)}
             disabled={isPending}
-            className="w-full border border-gray-200 text-gray-600 py-3 rounded-xl font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            className="w-full border border-gray-200 text-gray-600 py-3 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors"
           >
             Skip and submit
           </button>

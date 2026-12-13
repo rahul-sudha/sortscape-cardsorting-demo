@@ -3,25 +3,130 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #f8f9fa;
+  --foreground: #0b1238;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #c3d7fb;
+  color: #0b1238;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Numeric data reads in IBM Plex Mono with fixed-width digits */
+  .num {
+    @apply font-mono tabular-nums tracking-tight;
+  }
+}
+
+/* Lenis smooth scroll (admin pages) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────
+   Intro animations run once per page per session (see useIntro). They use
+   fill-mode "backwards" so nothing is left transformed afterwards. */
+
+@keyframes intro-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.intro-reveal {
+  animation: intro-reveal 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 40ms);
+}
+
+/* Tick bars: each filled tick starts in its "off" colour and lights up in turn */
+@keyframes tick-fill {
+  from {
+    background-color: var(--off);
+  }
+}
+.tick-fill {
+  animation: tick-fill 220ms ease-out backwards;
+}
+
+/* Rolling numbers */
+.roll-digit {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1em));
+}
+.roll-strip > span {
+  height: 1em;
+  line-height: 1;
+}
+@keyframes roll {
+  from {
+    transform: translateY(0);
+  }
+}
+.roll-intro {
+  animation: roll 1200ms cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+  animation-delay: calc(var(--k, 0) * 70ms + 180ms);
+}
+
+/* Live status: a ring that expands from the dot and fades out */
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-reveal,
+  .tick-fill,
+  .roll-intro,
+  .pulse-dot::after {
+    animation: none !important;
   }
 }

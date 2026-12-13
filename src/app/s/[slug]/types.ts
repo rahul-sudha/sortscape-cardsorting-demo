@@ -30,11 +30,13 @@ export type StudyData = {
   welcome_closing: string | null
   instructions: string | null
   questions: StudyQuestion[]
+  post_questions: StudyQuestion[]
+  show_fallback_comment: boolean
   cards: StudyCard[]
   categories: StudyCategory[]
 }
 
-export type Screen = 'welcome' | 'questions' | 'sorting' | 'comment' | 'thanks'
+export type Screen = 'welcome' | 'questions' | 'sorting' | 'post-questions' | 'comment' | 'thanks'
 
 export type SortEntry = {
   categoryId: string | null
@@ -45,6 +47,7 @@ export type Progress = {
   participantId: string
   screen: Screen
   answers: Record<string, string>
+  postAnswers: Record<string, string>
   cardOrder: string[]
   sortMap: Record<string, SortEntry>
   sequenceCounter: number

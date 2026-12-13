@@ -32,6 +32,8 @@ export type StudyFormData = {
   cards: Card[]
   categories: Category[]
   instructions: string
+  post_study_questions: Question[]
+  show_fallback_comment: boolean
 }
 
 export type StepProps = {

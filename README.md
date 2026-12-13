@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sortscape demo
 
-## Getting Started
+Sortscape is a card sorting tool for UX research. You set up a study with cards and categories, share a link, and participants drag each card into the group they'd expect it to be in. The results show where people agree and where they don't.
 
-First, run the development server:
+This repository is the **frontend-only demo**. It runs entirely on built-in sample data: there's no database, no API keys and nothing to configure. Clone it, install, and click around.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) and sign in with:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Username | Password |
+| --- | --- |
+| `admin` | `sortscape-demo` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The other sample accounts (`jane.doe`, `sam.lee`, `tom`) use the same password.
 
-## Learn More
+## What you can try
 
-To learn more about Next.js, take a look at the following resources:
+- **Studies dashboard:** five sample studies in different states (draft, active, inactive and complete), with progress towards each study's target.
+- **Create a study:** a seven-step wizard covering basic info, the welcome screen, questions before and after the sort, cards and categories (with JSON import and a sample file), instructions and a review step.
+- **Take a study as a participant:** open `/s/settings`, `/s/help-topics` or a study you published yourself. Drag and drop sorting, progress saved in your browser, and questions before and after.
+- **Results and analysis:** submissions list and detail pages, a placement heatmap with agreement scores, category frequency, and a co-occurrence matrix you can pan by dragging. Export to CSV.
+- **Members (admins):** add members with a one-time temporary password, reset passwords, change roles and remove members.
+- **Account settings:** change your password, with live checks on the new one.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How the demo works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The full Sortscape app stores everything in a Postgres database (Supabase). In this demo, the two small files that create the database client (`src/lib/supabase/`) return an in-memory stand-in instead (`src/lib/demo/db.ts`). Every page and action runs the same code as the full app.
 
-## Deploy on Vercel
+- Sample data is generated from a fixed seed in `src/lib/demo/seed.ts`, so everyone sees the same studies and results.
+- Anything you create or change lives in the running server's memory and **resets when the server restarts**. Nothing is ever sent anywhere.
+- Sessions are plain, unsigned tokens, since there's nothing to protect. The full app signs its sessions and checks them against the database on every request.
+- There are no analytics, tracking or third-party requests. Fonts (Inter and IBM Plex Mono) are self-hosted.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tech
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, dnd-kit for drag and drop, Lenis for smooth scrolling, and Lucide icons.
+
+Sortscape is designed for desktop screens; smaller screens show a notice instead.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

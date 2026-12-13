@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { CircleHelp, Check } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import {
   DndContext,
@@ -13,8 +14,9 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
-import { CSS } from '@dnd-kit/utilities'
 import type { StudyData, StudyCard, StudyCategory, SortEntry } from '../types'
+import BrandMark from '@/components/ui/BrandMark'
+import SegmentedBar from '@/components/ui/SegmentedBar'
 
 // ── Card rendered inside a drop zone ──────────────────────────────────────────
 
@@ -37,7 +39,7 @@ function TooltipIcon({ text }: { text: string }) {
     <span className="ml-1 inline-flex items-center">
       <span
         ref={iconRef}
-        className="text-gray-400 text-xs cursor-help select-none"
+        className="text-gray-500 text-xs cursor-help select-none"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={() => setPos(null)}
       >
@@ -46,7 +48,7 @@ function TooltipIcon({ text }: { text: string }) {
       {pos &&
         createPortal(
           <div
-            className="fixed w-52 bg-gray-800 text-white text-xs rounded-lg px-3 py-2 shadow-xl leading-relaxed pointer-events-none z-[9999]"
+            className="fixed w-56 bg-ink text-white text-xs rounded-md px-3 py-2 shadow-pop leading-relaxed pointer-events-none z-[9999]"
             style={{ top: pos.top, left: pos.left }}
           >
             {text}
@@ -58,24 +60,23 @@ function TooltipIcon({ text }: { text: string }) {
 }
 
 function DraggableCard({ card, compact = false }: { card: StudyCard; compact?: boolean }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: card.id,
   })
 
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform) }}
-      className={`bg-white border rounded-lg px-3 py-2.5 cursor-grab active:cursor-grabbing select-none transition-shadow ${
+      className={`bg-white border rounded-md px-3 py-2.5 cursor-grab active:cursor-grabbing select-none transition-all ${
         isDragging
           ? 'opacity-0'
-          : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
+          : 'border-line shadow-card hover:border-gray-300 hover:-translate-y-px hover:shadow-pop'
       } ${compact ? '' : 'px-4 py-3'}`}
       {...listeners}
       {...attributes}
     >
       <div className="flex items-start gap-1">
-        <p className={`font-medium text-apryse-navy leading-snug ${compact ? 'text-xs' : 'text-sm'}`}>
+        <p className={`font-medium text-ink leading-snug ${compact ? 'text-[13px]' : 'text-sm'}`}>
           {card.label}
         </p>
         {card.helper_display_mode === 'tooltip' && card.helper_text && (
@@ -83,7 +84,7 @@ function DraggableCard({ card, compact = false }: { card: StudyCard; compact?: b
         )}
       </div>
       {card.helper_display_mode === 'caption' && card.helper_text && (
-        <p className="text-xs text-gray-400 mt-0.5 leading-snug">{card.helper_text}</p>
+        <p className="text-xs text-gray-500 mt-0.5 leading-snug">{card.helper_text}</p>
       )}
     </div>
   )
@@ -97,16 +98,17 @@ function UnsortedDropZone({ cards }: { cards: StudyCard[] }) {
   return (
     <div
       ref={setNodeRef}
-      className={`flex flex-col gap-2 min-h-[120px] rounded-xl p-2 transition-colors ${
-        isOver ? 'bg-indigo-50' : 'bg-transparent'
+      className={`flex flex-col gap-2 min-h-[120px] rounded-lg p-2 transition-colors ${
+        isOver ? 'bg-info-tint' : 'bg-transparent'
       }`}
     >
       {cards.map((c) => (
         <DraggableCard key={c.id} card={c} />
       ))}
       {cards.length === 0 && (
-        <div className="flex items-center justify-center h-20 border-2 border-dashed border-gray-100 rounded-xl">
-          <p className="text-xs text-gray-300">All cards sorted!</p>
+        <div className="flex flex-col items-center justify-center gap-1.5 h-24 border border-dashed border-success-line bg-success-tint rounded-lg">
+          <Check className="w-4 h-4 text-success-text" strokeWidth={2.5} />
+          <p className="text-xs font-medium text-success-text">All cards sorted</p>
         </div>
       )}
     </div>
@@ -127,20 +129,24 @@ function CategoryDropZone({
   return (
     <div
       ref={setNodeRef}
-      className={`min-h-[130px] rounded-xl border-2 p-4 flex flex-col gap-3 transition-colors ${
+      className={`min-h-[130px] rounded-card border p-4 flex flex-col gap-3 transition-all ${
         isOver
-          ? 'border-apryse-indigo bg-indigo-50'
-          : 'border-dashed border-gray-200 bg-white'
+          ? 'border-info bg-info-tint ring-4 ring-info/10'
+          : cards.length > 0
+          ? 'border-line bg-white shadow-card'
+          : 'border-dashed border-gray-300 bg-white/60'
       }`}
     >
       <div>
-        <h3 className="font-semibold text-sm text-apryse-navy">{category.name}</h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-semibold text-sm text-ink">{category.name}</h3>
+          <span className="num text-[11px] text-gray-500 bg-gray-100 rounded px-1.5 py-0.5 flex-shrink-0">
+            {cards.length}
+          </span>
+        </div>
         {category.description && (
-          <p className="text-xs text-gray-400 mt-0.5 leading-snug">{category.description}</p>
+          <p className="text-xs text-gray-500 mt-1 leading-snug">{category.description}</p>
         )}
-        <p className="text-xs text-gray-400 mt-1">
-          {cards.length} {cards.length === 1 ? 'card' : 'cards'}
-        </p>
       </div>
 
       {cards.length > 0 ? (
@@ -151,7 +157,7 @@ function CategoryDropZone({
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-xs text-gray-300">Drop cards here</p>
+          <p className="text-xs text-gray-400">Drop cards here</p>
         </div>
       )}
     </div>
@@ -162,10 +168,10 @@ function CategoryDropZone({
 
 function OverlayCard({ card }: { card: StudyCard }) {
   return (
-    <div className="bg-white border border-apryse-indigo rounded-lg px-4 py-3 shadow-xl rotate-1 cursor-grabbing select-none">
-      <p className="text-sm font-medium text-apryse-navy">{card.label}</p>
+    <div className="bg-white border border-info rounded-md px-4 py-3 shadow-pop ring-4 ring-info/10 rotate-1 cursor-grabbing select-none">
+      <p className="text-sm font-medium text-ink">{card.label}</p>
       {card.helper_display_mode === 'caption' && card.helper_text && (
-        <p className="text-xs text-gray-400 mt-0.5">{card.helper_text}</p>
+        <p className="text-xs text-gray-500 mt-0.5">{card.helper_text}</p>
       )}
     </div>
   )
@@ -187,20 +193,20 @@ function Modal({
   onCancel: () => void
 }) {
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm">
-        <h2 className="text-lg font-bold text-apryse-navy mb-2">{title}</h2>
+    <div className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] flex items-center justify-center z-50 px-4">
+      <div className="bg-white rounded-[10px] shadow-pop p-8 w-full max-w-sm">
+        <h2 className="text-lg font-semibold tracking-tight text-ink mb-2">{title}</h2>
         <p className="text-sm text-gray-500 mb-6">{body}</p>
         <div className="flex flex-col gap-3">
           <button
             onClick={onConfirm}
-            className="w-full bg-apryse-indigo text-white py-2.5 rounded-xl font-semibold hover:opacity-90 transition-opacity"
+            className="w-full bg-ink text-white py-2.5 rounded-md text-sm font-semibold hover:bg-ink-2 transition-colors"
           >
             {confirmLabel}
           </button>
           <button
             onClick={onCancel}
-            className="w-full border border-gray-200 text-gray-600 py-2.5 rounded-xl font-medium hover:bg-gray-50 transition-colors"
+            className="w-full border border-gray-200 text-gray-600 py-2.5 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors"
           >
             Go back
           </button>
@@ -247,6 +253,8 @@ export default function SortingScreen({
   const cardsInCategory = (catId: string) =>
     orderedCards(cardOrder.filter((id) => sortMap[id]?.categoryId === catId))
 
+  const sortedCount = cards.length - unsortedCards.length
+
   const activeCard = activeCardId ? cards.find((c) => c.id === activeCardId) ?? null : null
 
   function handleDragStart(event: DragStartEvent) {
@@ -280,24 +288,40 @@ export default function SortingScreen({
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-apryse-gray">
+    <div className="h-screen flex flex-col overflow-hidden bg-canvas">
       {/* Top bar */}
-      <header className="bg-apryse-navy h-14 flex items-center justify-between px-6 flex-shrink-0 gap-4">
-        <span className="text-white font-semibold text-sm truncate">{study.name}</span>
-        <div className="flex items-center gap-3 flex-shrink-0">
+      <header className="bg-white border-b border-line h-16 flex items-center justify-between px-6 flex-shrink-0 gap-6">
+        <div className="flex items-center min-w-0 gap-3">
+          <BrandMark size={26} />
+          <span className="text-ink font-semibold text-sm truncate">{study.name}</span>
           {study.instructions && (
             <button
               onClick={() => setShowInstructions(true)}
-              className="text-white/70 hover:text-white text-sm transition-colors"
+              className="group ml-2 flex-shrink-0 text-gray-600 hover:text-ink text-sm transition-colors inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-line hover:bg-gray-50"
             >
-              Instructions
+              <CircleHelp className="w-4 h-4 transition-transform duration-300 ease-out group-hover:rotate-12" /> Instructions
             </button>
           )}
+        </div>
+        <div className="flex items-center gap-5 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <SegmentedBar
+              value={sortedCount}
+              max={Math.max(1, cards.length)}
+              height={16}
+              tone={sortedCount === cards.length && cards.length > 0 ? 'success' : 'info'}
+              className="w-[180px]"
+              label={`${sortedCount} of ${cards.length} cards sorted`}
+            />
+            <span className="text-xs text-gray-500 whitespace-nowrap">
+              <span className="num text-ink">{sortedCount}</span>/{cards.length} sorted
+            </span>
+          </div>
           <button
             onClick={handleDoneClick}
-            className="bg-apryse-indigo text-white text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity"
+            className="group bg-ink text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-ink-2 transition-colors inline-flex items-center gap-2"
           >
-            I&apos;m done →
+            I&apos;m done <Check className="w-4 h-4 transition-transform duration-200 ease-out group-hover:scale-125" />
           </button>
         </div>
       </header>
@@ -306,11 +330,11 @@ export default function SortingScreen({
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Left: unsorted pile */}
-          <div className="w-full md:w-72 bg-white border-b md:border-b-0 md:border-r border-gray-200 flex flex-col overflow-hidden flex-shrink-0">
-            <div className="px-4 pt-4 pb-2 flex-shrink-0">
-              <h2 className="font-semibold text-apryse-navy text-sm">Cards to sort</h2>
-              <p className="text-xs text-gray-400 mt-0.5">
-                {unsortedCards.length} remaining
+          <div className="w-full md:w-80 bg-white border-b md:border-b-0 md:border-r border-line flex flex-col overflow-hidden flex-shrink-0">
+            <div className="px-5 pt-5 pb-3 flex-shrink-0 flex items-baseline justify-between">
+              <h2 className="font-semibold text-ink text-sm">Cards to sort</h2>
+              <p className="text-xs text-gray-500">
+                <span className="num text-ink">{unsortedCards.length}</span> remaining
               </p>
             </div>
             <div className="flex-1 overflow-y-auto px-3 pb-4">
@@ -318,11 +342,11 @@ export default function SortingScreen({
             </div>
           </div>
 
-          {/* Right: categories — flex-wrap so cards stay compact and left-aligned */}
-          <div className="overflow-y-auto p-5 max-w-[700px]">
-            <div className="flex flex-wrap gap-4 content-start">
+          {/* Right: categories — two masonry columns, no row-height gaps */}
+          <div className="overflow-y-auto p-6 flex-1">
+            <div className="columns-2 xl:columns-3 gap-4 max-w-[1200px]">
               {categories.map((cat) => (
-                <div key={cat.id} className="w-[300px] flex-none">
+                <div key={cat.id} className="break-inside-avoid mb-4">
                   <CategoryDropZone
                     category={cat}
                     cards={cardsInCategory(cat.id)}
@@ -340,15 +364,15 @@ export default function SortingScreen({
 
       {/* Instructions modal */}
       {showInstructions && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-            <h2 className="text-lg font-bold text-apryse-navy mb-4">Instructions</h2>
+        <div className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-[10px] shadow-pop p-8 w-full max-w-md">
+            <h2 className="text-lg font-semibold tracking-tight text-ink mb-4">Instructions</h2>
             <p className="text-sm text-gray-600 whitespace-pre-wrap leading-relaxed">
               {study.instructions}
             </p>
             <button
               onClick={() => setShowInstructions(false)}
-              className="mt-6 w-full bg-apryse-indigo text-white py-2.5 rounded-xl font-semibold hover:opacity-90 transition-opacity"
+              className="mt-6 w-full bg-ink text-white py-2.5 rounded-md text-sm font-semibold hover:bg-ink-2 transition-colors"
             >
               Got it
             </button>

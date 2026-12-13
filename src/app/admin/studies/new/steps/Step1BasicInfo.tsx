@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import type { StepProps } from '../types'
+import StepFooter from '../StepFooter'
 
 const inputCn =
-  'border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-apryse-indigo w-full'
+  'border border-gray-200 rounded-md px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-4 focus:ring-info/15 focus:border-info w-full'
 
 export default function Step1BasicInfo({ data, update, onNext }: StepProps) {
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -25,15 +27,15 @@ export default function Step1BasicInfo({ data, update, onNext }: StepProps) {
   }
 
   return (
-    <div className="max-w-xl">
-      <h2 className="text-xl font-bold text-apryse-navy mb-1">Basic Info</h2>
+    <div className="max-w-3xl">
+      <h2 className="text-lg font-semibold tracking-tight text-ink mb-1">Basic Info</h2>
       <p className="text-sm text-gray-500 mb-6">Name your study and set the target number of responses.</p>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col gap-6">
+      <div className="bg-white rounded-card shadow-card border border-line p-8 flex flex-col gap-6">
         {/* Study name */}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-gray-700">
-            Study name <span className="text-red-400">*</span>
+            Study name <span className="text-alert-text">*</span>
           </label>
           <input
             type="text"
@@ -47,9 +49,9 @@ export default function Step1BasicInfo({ data, update, onNext }: StepProps) {
             className={inputCn}
           />
           {errors.name ? (
-            <p className="text-xs text-red-500">{errors.name}</p>
+            <p className="text-xs text-alert-text">{errors.name}</p>
           ) : (
-            <p className="text-xs text-gray-400">{data.name.length} / 100 characters</p>
+            <p className="text-xs text-gray-500">{data.name.length} / 100 characters</p>
           )}
         </div>
 
@@ -60,9 +62,9 @@ export default function Step1BasicInfo({ data, update, onNext }: StepProps) {
             type="text"
             value="Closed"
             readOnly
-            className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-400 bg-gray-50 cursor-not-allowed w-full"
+            className="border border-gray-200 rounded-md px-3 py-2.5 text-sm text-gray-400 bg-gray-50 cursor-not-allowed w-full"
           />
-          <p className="text-xs text-gray-400">Open sort coming in v2</p>
+          <p className="text-xs text-gray-500">Open sort coming in v2</p>
         </div>
 
         {/* Target submissions */}
@@ -80,21 +82,21 @@ export default function Step1BasicInfo({ data, update, onNext }: StepProps) {
             className={inputCn + ' w-28'}
           />
           {errors.target ? (
-            <p className="text-xs text-red-500">{errors.target}</p>
+            <p className="text-xs text-alert-text">{errors.target}</p>
           ) : (
-            <p className="text-xs text-gray-400">Min 5 · Max 50</p>
+            <p className="text-xs text-gray-500">Min 5 · Max 50</p>
           )}
         </div>
       </div>
 
-      <div className="flex justify-end pt-6">
+      <StepFooter align="end">
         <button
           onClick={handleNext}
-          className="bg-apryse-indigo text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition-opacity"
+          className="group bg-ink text-white px-6 py-2.5 rounded-md text-sm font-medium hover:bg-ink-2 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
         >
-          Next →
+          Next <ArrowRight className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-[3px]" />
         </button>
-      </div>
+      </StepFooter>
     </div>
   )
 }

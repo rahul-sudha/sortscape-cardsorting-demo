@@ -1,11 +1,14 @@
 'use client'
 
+import { Check } from 'lucide-react'
+
 const STEP_LABELS = [
   'Basic Info',
   'Welcome Page',
   'Pre-Study Questions',
   'Cards & Categories',
   'Instructions',
+  'Post-Study Questions',
   'Review & Publish',
 ]
 
@@ -19,8 +22,8 @@ export default function StepIndicator({
   onStepClick: (step: number) => void
 }) {
   return (
-    <div className="bg-white border-b border-gray-100 px-6 py-5">
-      <div className="max-w-5xl mx-auto flex items-start">
+    <div className="bg-white border-b border-line">
+      <div className="max-w-[1440px] mx-auto px-8 py-4 flex items-center">
         {STEP_LABELS.map((label, i) => {
           const isCompleted = i < currentStep
           const isCurrent = i === currentStep
@@ -28,47 +31,41 @@ export default function StepIndicator({
 
           return (
             <div key={i} className="flex items-center flex-1 last:flex-none">
-              <div className="flex flex-col items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => isClickable && onStepClick(i)}
-                  disabled={!isClickable}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all focus:outline-none ${
+              <button
+                type="button"
+                onClick={() => isClickable && onStepClick(i)}
+                disabled={!isClickable}
+                className={`group flex items-center gap-2 shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-info/40 ${
+                  isClickable ? 'cursor-pointer' : 'cursor-default'
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-semibold transition-all ${
                     isCurrent
-                      ? 'bg-apryse-indigo text-white ring-4 ring-indigo-100 cursor-default'
-                      : isCompleted
-                      ? 'bg-apryse-indigo text-white hover:bg-indigo-700 cursor-pointer'
-                      : isClickable
-                      ? 'bg-apryse-indigo text-white hover:bg-indigo-700 cursor-pointer'
-                      : 'bg-gray-100 text-gray-400 cursor-default'
+                      ? 'bg-info text-white ring-4 ring-info-tint'
+                      : isCompleted || isClickable
+                      ? 'bg-ink text-white group-hover:bg-ink-2'
+                      : 'bg-white text-gray-400 border border-gray-200'
                   }`}
                 >
-                  {isCompleted ? (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.5}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  ) : (
-                    i + 1
-                  )}
-                </button>
+                  {isCompleted ? <Check className="w-3.5 h-3.5" strokeWidth={2.75} /> : i + 1}
+                </span>
                 <span
-                  className={`text-xs whitespace-nowrap font-medium ${
-                    i <= currentStep ? 'text-apryse-indigo' : 'text-gray-400'
+                  className={`text-xs whitespace-nowrap font-medium transition-colors ${
+                    isCurrent
+                      ? 'text-ink'
+                      : isCompleted || isClickable
+                      ? 'text-gray-600 group-hover:text-ink'
+                      : 'text-gray-400'
                   }`}
                 >
                   {label}
                 </span>
-              </div>
+              </button>
               {i < STEP_LABELS.length - 1 && (
                 <div
-                  className={`flex-1 h-0.5 mx-3 mb-5 transition-colors ${
-                    i < currentStep ? 'bg-apryse-indigo' : 'bg-gray-200'
+                  className={`flex-1 h-px mx-3 min-w-[12px] transition-colors ${
+                    i < currentStep ? 'bg-ink' : 'bg-gray-200'
                   }`}
                 />
               )}
