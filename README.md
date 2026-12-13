@@ -4,6 +4,36 @@ Sortscape is a card sorting tool for UX research. You set up a study with cards 
 
 This repository is the **frontend-only demo**. It runs entirely on built-in sample data: there's no database, no API keys and nothing to configure. Clone it, install, and click around.
 
+![Sortscape placement heatmap, showing how strongly participants agreed on where each card belongs](docs/screenshots/heatmap.png)
+
+<p align="center"><sub>The placement heatmap for a sample study: each row is a card, each column a category, and the agreement bar shows how settled each card's place is.</sub></p>
+
+## A quick tour
+
+The screenshots follow a study from setup to results, using the demo's sample data.
+
+### 1. Studies dashboard
+
+Every study in one list, with its status and how close it is to its target number of participants. The summary at the top shows how many studies are running and how many responses have come in.
+
+![Studies dashboard with five sample studies in different states](docs/screenshots/dashboard.png)
+
+### 2. Sorting, as a participant
+
+Participants get a link to the study. After a short welcome and any questions, they drag each card from the list on the left into the group where they'd expect to find it. Progress is saved in their browser, so a reload doesn't lose their work.
+
+![Participant sorting screen with eight of sixteen cards placed into groups](docs/screenshots/sorting.png)
+
+### 3. Placement heatmap
+
+Shown at the top of this page. For every card it shows the share of participants who put it in each group. The agreement column ranks cards from contested (red) to clear (green), so the cards that need a better label or a different home stand out first.
+
+### 4. Co-occurrence matrix
+
+How many participants put each pair of cards in the same group. Dark clusters are cards people see as belonging together, whatever group they chose. On wide studies you can drag the matrix to pan around.
+
+![Co-occurrence matrix showing which settings participants grouped together](docs/screenshots/matrix.png)
+
 ## Run it
 
 ```bash
